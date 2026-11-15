@@ -102,6 +102,15 @@ class SignalRService {
       useChatStore.getState().setUserOffline(userId);
     });
 
+    connection.on("ForceLogout", (reason: string) => {
+      console.warn("[SignalR] ForceLogout received:", reason);
+      alert(reason || "Tài khoản của bạn đã bị vô hiệu hóa bởi Quản trị viên.");
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem("refreshToken");
+      localStorage.removeItem("user");
+      window.location.href = "/login";
+    });
+
     // Xử lý khi kết nối bị đóng hoàn toàn
     connection.onclose((error) => {
       console.warn("[SignalR] Connection closed:", error);

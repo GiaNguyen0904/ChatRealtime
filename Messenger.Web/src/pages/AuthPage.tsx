@@ -35,8 +35,13 @@ const handleSubmit = async (e: React.FormEvent) => {
     } else {
       await register({ email, password, fullname });
     }
-    // Chuyển hướng sang ChatPage
-    navigate('/chat', { replace: true });
+    // Phân luồng role: ADMIN sang /admin dashboard, USER sang /chat
+    const currentUser = useAuthStore.getState().user;
+    if (currentUser?.role === 'ADMIN') {
+      navigate('/admin', { replace: true });
+    } else {
+      navigate('/chat', { replace: true });
+    }
   } catch (err: unknown) {
     if (isAxiosError(err)) {
       setError(err.response?.data?.message || 'Có lỗi xảy ra, vui lòng thử lại.');

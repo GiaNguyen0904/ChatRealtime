@@ -26,7 +26,8 @@ namespace Messenger.Infrastructure.Security
                 new (JwtRegisteredClaimNames.Sub, user.Id.ToString()), // claim "sub" (subject) chứa ID của người dùng
                 new (JwtRegisteredClaimNames.Email, user.Email), // claim "email" chứa địa chỉ email của người dùng
                 new (ClaimTypes.Name, user.FullName), // claim "name" chứa tên đầy đủ của người dùng
-                new (ClaimTypes.Role, user.Role.Name) // claim "role" chứa vai trò của người dùng
+                new (ClaimTypes.Role, user.Role.Name),
+                new ("role", user.Role.Name)
             };
             // Tạo khóa bảo mật từ chuỗi bí mật trong cài đặt JWT
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.SecretKey));

@@ -103,6 +103,7 @@ namespace Messenger.Application.Auth.Services
                 AccessToken = accessToken,
                 RefreshToken = refreshToken,
                 ExpiresAt = expiration,
+                Role = userRole.Name
             };
 
         }
@@ -163,7 +164,8 @@ namespace Messenger.Application.Auth.Services
             {
                 AccessToken = accessToken,
                 RefreshToken = refreshToken,
-                ExpiresAt = expiration
+                ExpiresAt = expiration,
+                Role = user.Role.Name
             };
         }
 
@@ -242,7 +244,8 @@ namespace Messenger.Application.Auth.Services
             {
                 AccessToken = accessToken,
                 RefreshToken = newRefreshToken,
-                ExpiresAt = accessTokenExpiration
+                ExpiresAt = accessTokenExpiration,
+                Role = refreshToken.User.Role.Name
             };
         }
 

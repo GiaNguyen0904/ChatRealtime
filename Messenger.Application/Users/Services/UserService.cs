@@ -32,12 +32,24 @@ namespace Messenger.Application.Users.Services
                 throw new NotFoundException("User not found or being not active");
             }
 
+            var roleName = "USER";
+            if (user.RoleId > 0)
+            {
+                var role = await _context.Roles.AsNoTracking().FirstOrDefaultAsync(r => r.Id == user.RoleId);
+                if (role != null)
+                {
+                    roleName = role.Name;
+                }
+            }
+
             // tra lai res cho client
             return new UserProfileDto
             {
                 Id = user.Id,
                 Email = user.Email,
                 FullName = user.FullName,
+                Role = roleName,
+                IsActive = user.IsActive,
                 CreatedAt = user.CreatedAt,
             };
 
@@ -49,6 +61,7 @@ namespace Messenger.Application.Users.Services
             if (string.IsNullOrWhiteSpace(keyword))
             {
                 return await _context.Users
+                .Include(u => u.Role)
                     .AsNoTracking()
                     .Where(u => u.Id != currentUserId && u.IsActive && u.Role.Name != "ADMIN")
                     .Take(20)
@@ -64,6 +77,7 @@ namespace Messenger.Application.Users.Services
 
             // Nếu có từ khóa, thực hiện lọc theo tên hoặc email
             return await _context.Users
+                .Include(u => u.Role)
                 .AsNoTracking()
                 .Where(u => u.Id != currentUserId && u.IsActive
                         && (u.FullName.ToLower().Contains(searchTerm) || u.Email.ToLower().Contains(searchTerm)) && u.Role.Name != "ADMIN")

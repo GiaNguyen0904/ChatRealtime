@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System;
 
 namespace Messenger.Application.Users.DTOs
 {
@@ -11,6 +7,8 @@ namespace Messenger.Application.Users.DTOs
         public int Id { get; set; }
         public string Email { get; set; } = null!;
         public string FullName { get; set; } = null!;
+        public string Role { get; set; } = null!;
+        public bool IsActive { get; set; }
         public DateTime CreatedAt { get; set; }
     }
 }

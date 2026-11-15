@@ -1,4 +1,6 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuthStore } from '../../stores/useAuthStore';
 
 interface ChatNavProps {
   activeNav: 'chats' | 'contacts' | 'settings';
@@ -8,6 +10,9 @@ interface ChatNavProps {
 }
 
 export const ChatNav: React.FC<ChatNavProps> = ({ activeNav, setActiveNav, userEmail, onLogout }) => {
+  const navigate = useNavigate();
+  const user = useAuthStore((state) => state.user);
+
   return (
     <div className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 z-10 shadow-sm flex-shrink-0">
       {/* Logo và các Tab điều hướng ngang */}
@@ -48,7 +53,17 @@ export const ChatNav: React.FC<ChatNavProps> = ({ activeNav, setActiveNav, userE
       </div>
 
       {/* Trạng thái Server & Thông tin User / Đăng xuất ở góc phải */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-3">
+        {user?.role === 'ADMIN' && (
+          <button
+            onClick={() => navigate('/admin')}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition border border-indigo-200"
+            title="Quay lại giao diện quản trị Admin"
+          >
+            👑 Admin Console
+          </button>
+        )}
+
         <div className="flex items-center gap-2 text-xs font-semibold text-gray-600 bg-gray-50 px-3 py-1.5 rounded-full border border-gray-200/60">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
           Server Connected

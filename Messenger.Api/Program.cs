@@ -101,6 +101,7 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<Messenger.Api.Hubs.PresenceTracker>();
 builder.Services.AddScoped<IChatNotificationService, ChatNotificationService>();
+builder.Services.AddScoped<IAdminNotificationService, AdminNotificationService>();
 var app = builder.Build();
 //test db connection 
 using (var scope = app.Services.CreateScope())
