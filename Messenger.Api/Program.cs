@@ -8,6 +8,8 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Messenger.Infrastructure.Security;
 using System.Text.Json.Serialization;
 using Messenger.Application.Conversations.Interfaces;
+using Messenger.Application.Admin.Interfaces;
+using Messenger.Api.Hubs;
 using Messenger.Api.Services;
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,7 +19,11 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("CorsPolicy", policy =>
     {
-        policy.WithOrigins("http://localhost:5173", "http://localhost:3000") // Đặt đúng port của React Vite
+        policy.WithOrigins(
+                  "http://localhost:5173",
+                  "http://localhost:3000",
+                  "http://localhost:80",
+                  "http://localhost")
               .AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials();
@@ -35,6 +41,13 @@ builder.Services.AddInfrastructure(builder.Configuration); // them các dịch v
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
+    options.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+    {
+        Title = "Realtime Messenger API",
+        Version = "v1",
+        Description = "Realtime Messaging System Web API (.NET 8 Clean Architecture, SignalR, PostgreSQL)"
+    });
+
     options.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
     {
         Name = "Authorization",
@@ -101,6 +114,7 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<Messenger.Api.Hubs.PresenceTracker>();
 builder.Services.AddScoped<IChatNotificationService, ChatNotificationService>();
+builder.Services.AddScoped<IAdminNotificationService, AdminNotificationService>();
 var app = builder.Build();
 //test db connection 
 using (var scope = app.Services.CreateScope())
@@ -118,11 +132,12 @@ using (var scope = app.Services.CreateScope())
 
 // Configure the HTTP request pipeline.
 app.UseMiddleware<ExceptionHandlingMiddleware>();
-if (app.Environment.IsDevelopment())
+app.UseSwagger();
+app.UseSwaggerUI(c =>
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "Realtime Messenger API v1");
+    c.RoutePrefix = "swagger";
+});
 
 app.UseCors("CorsPolicy");
 

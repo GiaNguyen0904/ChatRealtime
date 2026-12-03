@@ -194,7 +194,7 @@ public class ConversationService : IConversationService
         
         if(currentMember?.Role != ConversationMemberRole.Owner || newOwner == null)
         {
-            throw new Exception("You do not have permission to transfer ownership or the new owner is not a member of the conversation.");
+            throw new BadRequestException("You do not have permission to transfer ownership or the new owner is not a member of the conversation.");
         }
 
         currentMember.Role = ConversationMemberRole.Member;
@@ -218,7 +218,7 @@ public class ConversationService : IConversationService
 
             if(otherMemberCount > 0)
             {
-                throw new Exception("You must transfer the Owner to others before leaving group");
+                throw new BadRequestException("You must transfer the Owner to others before leaving group");
             }
         }
 
@@ -237,7 +237,7 @@ public class ConversationService : IConversationService
         .FirstOrDefaultAsync();
         if(member == null)
         {
-            throw new Exception("You are not belong to this conversations");
+            throw new BadRequestException("You do not belong to this conversation");
         }
         // lấy danh sách thành viên hiện tại để map sang trạng thái seen
         var activeMembers = await _context.ConversationMembers
@@ -284,7 +284,7 @@ public class ConversationService : IConversationService
         var member = await _context.ConversationMembers
             .FirstOrDefaultAsync(m => m.ConversationId == conversationId && m.UserId == currentUserId && m.LeftAt == null);
 
-        if (member == null) throw new Exception("Can not send messages");
+        if (member == null) throw new BadRequestException("Cannot send message to this conversation");
 
         // tạo 1 message để hứng thông tin truyền từ tham số 
         var message = new Message 
@@ -376,7 +376,7 @@ public class ConversationService : IConversationService
 
    public async Task ChangeGroupTitleAsync ( int currentUserId, int conversationId, ChangeGroupTitleDto dto)
 {
-    if (dto == null) throw new Exception("Dữ liệu đổi tên không hợp lệ.");
+    if (dto == null) throw new BadRequestException("Dữ liệu đổi tên không hợp lệ.");
     
     // 1. Kiểm tra quyền (xem user có trong nhóm không)
     var member = await _context.ConversationMembers
@@ -392,7 +392,7 @@ public class ConversationService : IConversationService
 
     // 3. Truy xuất trực tiếp conversation.Type
     if (conversation == null || conversation.Type != ConversationType.Group)
-        throw new Exception("Only change title for group");
+        throw new BadRequestException("Only change title for group");
     
     // 4. Gán trực tiếp tên mới
     conversation.Title = string.IsNullOrWhiteSpace(dto.NewTitle) ? "Nhóm chưa đặt tên" : dto.NewTitle.Trim();

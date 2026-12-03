@@ -1,4 +1,4 @@
-﻿using Messenger.Application.Common; // 👈 Import đúng Namespace
+using Messenger.Application.Common; // 👈 Import đúng Namespace
 using Messenger.Application.Common.ConflictException.cs;
 using System.ComponentModel.DataAnnotations;
 using Messenger.Application.Common.Exceptions;
@@ -40,6 +40,12 @@ public class ExceptionHandlingMiddleware
 
         switch (exception)
         {
+            case ArgumentException:
+                statusCode = StatusCodes.Status400BadRequest;
+                message = exception.Message;
+                _logger.LogWarning(exception, "Argument/Validation Error: {Message}", exception.Message);
+                break;
+
             case BadRequestException:
                 statusCode = StatusCodes.Status400BadRequest;
                 message = exception.Message;

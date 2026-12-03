@@ -14,6 +14,7 @@ export interface AuthResponseDTO {
   accessToken: string;
   expiresAt: string;
   refreshToken: string;
+  role?: string;
 }
 
 export interface RefreshTokenRequestDto {
@@ -28,4 +29,6 @@ export interface UserDTO {
   id: number;
   email: string;
   fullName: string;
+  role?: string;
+  isActive?: boolean;
 }
