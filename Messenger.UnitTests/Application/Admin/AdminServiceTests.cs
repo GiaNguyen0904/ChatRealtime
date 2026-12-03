@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Messenger.Application.Admin.DTOs;
+using Messenger.Application.Admin.Interfaces;
 using Messenger.Application.Admin.Services;
 using Messenger.Application.Common;
 using Messenger.Application.Common.Exceptions;
@@ -10,6 +11,7 @@ using Messenger.Domain.Entities;
 using Messenger.Domain.Enums;
 using Messenger.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using Moq;
 using Xunit;
 
 namespace Messenger.UnitTests.Application.Admin
@@ -24,6 +26,8 @@ namespace Messenger.UnitTests.Application.Admin
 
             return new ApplicationDbContext(options);
         }
+
+        private readonly Mock<IAdminNotificationService> _notificationMock = new();
 
         [Fact]
         public async Task GetDashboardStatsAsync_ShouldReturnAccurateCounts()
@@ -51,7 +55,7 @@ namespace Messenger.UnitTests.Application.Admin
 
             await dbContext.SaveChangesAsync();
 
-            var sut = new AdminService(dbContext);
+            var sut = new AdminService(dbContext, _notificationMock.Object);
 
             // Act
             var stats = await sut.GetDashboardStatsAsync();
@@ -91,7 +95,7 @@ namespace Messenger.UnitTests.Application.Admin
             dbContext.Users.AddRange(user1, user2, user3);
             await dbContext.SaveChangesAsync();
 
-            var sut = new AdminService(dbContext);
+            var sut = new AdminService(dbContext, _notificationMock.Object);
 
             // Act - Search "Smith"
             var searchResult = await sut.GetUsersAsync(new UserFilterDto { Search = "Smith", PageNumber = 1, PageSize = 10 });
@@ -124,7 +128,7 @@ namespace Messenger.UnitTests.Application.Admin
             dbContext.RefreshTokens.AddRange(token1, token2);
             await dbContext.SaveChangesAsync();
 
-            var sut = new AdminService(dbContext);
+            var sut = new AdminService(dbContext, _notificationMock.Object);
 
             // Act - Admin (Id 1) deactivates user (Id 10)
             var result = await sut.ToggleUserStatusAsync(adminUserId: 1, targetUserId: 10);
@@ -143,12 +147,12 @@ namespace Messenger.UnitTests.Application.Admin
         {
             // Arrange
             using var dbContext = GetInMemoryDbContext();
-            var sut = new AdminService(dbContext);
+            var sut = new AdminService(dbContext, _notificationMock.Object);
 
             // Act & Assert
             var act = () => sut.ToggleUserStatusAsync(adminUserId: 1, targetUserId: 1);
             await act.Should().ThrowAsync<BadRequestException>()
-                .WithMessage("Bạn không thể vô hiệu hóa tài khoản của chính mình.");
+                .WithMessage("You can't deactivate your own account.");
         }
 
         [Fact]
@@ -156,13 +160,12 @@ namespace Messenger.UnitTests.Application.Admin
         {
             // Arrange
             using var dbContext = GetInMemoryDbContext();
-            var sut = new AdminService(dbContext);
+            var sut = new AdminService(dbContext, _notificationMock.Object);
 
             // Act & Assert
             var act = () => sut.ToggleUserStatusAsync(adminUserId: 1, targetUserId: 9999);
             await act.Should().ThrowAsync<NotFoundException>()
-                .WithMessage("Người dùng không tồn tại trong hệ thống.");
+                .WithMessage("User is not existed.");
         }
     }
 }
-

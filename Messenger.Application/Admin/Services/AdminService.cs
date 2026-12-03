@@ -101,10 +101,10 @@ namespace Messenger.Application.Admin.Services
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
-                var search = filter.Search.Trim();
+                var search = filter.Search.Trim().ToLower();
                 query = query.Where(u =>
-                    EF.Functions.ILike(u.FullName, $"%{search}%") ||
-                    EF.Functions.ILike(u.Email, $"%{search}%"));
+                    u.FullName.ToLower().Contains(search) ||
+                    u.Email.ToLower().Contains(search));
             }
 
            if (!string.IsNullOrWhiteSpace(filter.Status) && !filter.Status.Equals("all", StringComparison.OrdinalIgnoreCase))
@@ -171,15 +171,20 @@ namespace Messenger.Application.Admin.Services
             user.UpdatedAt = nowUtc;
 
             await _context.SaveChangesAsync(cancellationToken);
-            // Nếu người dùng bị vô hiệu hóa, thu hồi toàn bộ Refresh Token của họ để buộc đăng xuất
-            // cập nhật trực tiếp dưới database để tránh lãng phí bộ nhớ ram, 
-            // sử dụng ExecuteUpdateAsync để cập nhật trực tiếp xuống database không thông qua Entity Framework, cách này sẽ giúp giảm tải cho EF
+            // nếu người dùng bị vô hiệu hóa 
             if (!user.IsActive)
             {
-                await _context.RefreshTokens
+                // thu hồi token của người dùng 
+                var activeTokens = await _context.RefreshTokens
                     .Where(rt => rt.UserId == targetUserId && rt.RevokedAt == null)
-                    .ExecuteUpdateAsync(setters => setters  // SetProperty là cập nhật giá trị cho property đó
-                        .SetProperty(rt => rt.RevokedAt, nowUtc), cancellationToken); 
+                    .ToListAsync(cancellationToken);
+                
+                foreach (var token in activeTokens)
+                {
+                    token.RevokedAt = nowUtc;
+                }
+                await _context.SaveChangesAsync(cancellationToken);
+
                 // sau khi cập nhật trực tiếp thu hồi refreshtoken, dùng SignalR ép logout ngay
                 await _adminNotificationService.ForceLogoutUserAsync(
                     targetUserId, "Your account has been deactivated by an administrator.", cancellationToken);
